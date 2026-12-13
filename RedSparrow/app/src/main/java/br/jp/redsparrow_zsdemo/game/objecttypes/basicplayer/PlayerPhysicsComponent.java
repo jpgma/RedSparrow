@@ -90,19 +90,14 @@ public class PlayerPhysicsComponent extends PhysicsComponent {
 		}else if(!((ProjectilePhysicsComponent) other.getUpdatableComponent("Physics"))
 				.getShooterSuperType().getName().equals("Player")) {
 
-			game.getActivity().runOnUiThread(new Runnable() {
-				@Override
-				public void run() {
-					((ReSpInputHandler) game.getInputHandler()).getVibrator().vibrate(80);
-				}
-			});
+			((ReSpInputHandler) game.getInputHandler()).vibrate(80);
 
 			((SoundComponent) game.getWorld().getPlayer().getUpdatableComponent("Sound"))
 					.setSoundVolume(0, 0.1f, 0.1f);
 			((SoundComponent) game.getWorld().getPlayer().getUpdatableComponent("Sound"))
-					.startSound(0, false);
+					.startSound(0);
 
-			((StatsComponent) mParent.getUpdatableComponent("Stats")).takeDamage(
+			((PlayerStatsComponent) mParent.getUpdatableComponent("Stats")).takeDamage(game,
 					((ProjectilePhysicsComponent) other.getUpdatableComponent("Physics")).getDamage());
 
 		}

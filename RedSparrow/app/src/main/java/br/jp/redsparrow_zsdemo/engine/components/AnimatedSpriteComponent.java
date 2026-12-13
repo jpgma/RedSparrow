@@ -12,7 +12,6 @@ import br.jp.redsparrow_zsdemo.engine.GameObject;
 import br.jp.redsparrow_zsdemo.engine.Renderable;
 import br.jp.redsparrow_zsdemo.engine.Vector2f;
 import br.jp.redsparrow_zsdemo.engine.game.GameRenderer;
-import br.jp.redsparrow_zsdemo.engine.util.TextureUtil;
 
 public class AnimatedSpriteComponent extends Component implements Renderable {
 	
@@ -33,7 +32,7 @@ public class AnimatedSpriteComponent extends Component implements Renderable {
 		super(parent);
 
 		mTextures = new ArrayList<Integer>();
-		mTextures.add(TextureUtil.loadTexture(context, imgId));
+		mTextures.add(imgId);
 
 		mVertsData = new float[30];
 
@@ -70,18 +69,17 @@ public class AnimatedSpriteComponent extends Component implements Renderable {
 		//TODO: setting do z
 		//TODO: Suporte para eixos de rotacao arbitrarios
 
-		if(!isPaused) mAnimations.get(curAnim).update();
 
 		//X Y Z                                                                                           
-		mVertsData[0] = mParent.getX() + mParent.getWidth() / 2 + mOffset[0];  //right 
-		mVertsData[1] = mParent.getY() + mParent.getHeight() / 2 + mOffset[1]; //top
+		mVertsData[0] = mParent.getRenderX() + mParent.getWidth() / 2 + mOffset[0];  //right 
+		mVertsData[1] = mParent.getRenderY() + mParent.getHeight() / 2 + mOffset[1]; //top
 		mVertsData[2] = 0f;
 		//U V
 		mVertsData[3] = mAnimations.get(curAnim).getUVs()[2];
 		mVertsData[4] = mAnimations.get(curAnim).getUVs()[1];
 
 		//X Y Z
-		mVertsData[5] = mParent.getX() - mParent.getWidth() / 2 - mOffset[0];  //left
+		mVertsData[5] = mParent.getRenderX() - mParent.getWidth() / 2 - mOffset[0];  //left
 		mVertsData[6] = mVertsData[1];                                         //top		
 		mVertsData[7] = 0f;
 		//U V
@@ -90,7 +88,7 @@ public class AnimatedSpriteComponent extends Component implements Renderable {
 
 		//X Y Z
 		mVertsData[10] = mVertsData[5];                                         //left
-		mVertsData[11] = mParent.getY() - mParent.getHeight() / 2 - mOffset[1]; //bottom
+		mVertsData[11] = mParent.getRenderY() - mParent.getHeight() / 2 - mOffset[1]; //bottom
 		mVertsData[12] = 0f;
 		//U V
 		mVertsData[13] = mAnimations.get(curAnim).getUVs()[0];
@@ -130,23 +128,23 @@ public class AnimatedSpriteComponent extends Component implements Renderable {
 			Vector2f c = new Vector2f(mVertsData[10], mVertsData[11]);
 			Vector2f d = new Vector2f(mVertsData[15], mVertsData[16]);
 			
-			mVertsData[0] = cos * (a.getX() - mParent.getX()) - sen * (a.getY() - mParent.getY()) + mParent.getX();
-			mVertsData[1] = sen * (a.getX() - mParent.getX()) + cos * (a.getY() - mParent.getY()) + mParent.getY();
+			mVertsData[0] = cos * (a.getX() - mParent.getRenderX()) - sen * (a.getY() - mParent.getRenderY()) + mParent.getRenderX();
+			mVertsData[1] = sen * (a.getX() - mParent.getRenderX()) + cos * (a.getY() - mParent.getRenderY()) + mParent.getRenderY();
 
-			mVertsData[5] = cos * (b.getX() - mParent.getX()) - sen * (b.getY() - mParent.getY()) + mParent.getX();
-			mVertsData[6] = sen * (b.getX() - mParent.getX()) + cos * (b.getY() - mParent.getY()) + mParent.getY();
+			mVertsData[5] = cos * (b.getX() - mParent.getRenderX()) - sen * (b.getY() - mParent.getRenderY()) + mParent.getRenderX();
+			mVertsData[6] = sen * (b.getX() - mParent.getRenderX()) + cos * (b.getY() - mParent.getRenderY()) + mParent.getRenderY();
 
-			mVertsData[10] = cos * (c.getX() - mParent.getX()) - sen * (c.getY() - mParent.getY()) + mParent.getX();
-			mVertsData[11] = sen * (c.getX() - mParent.getX()) + cos * (c.getY() - mParent.getY()) + mParent.getY();
+			mVertsData[10] = cos * (c.getX() - mParent.getRenderX()) - sen * (c.getY() - mParent.getRenderY()) + mParent.getRenderX();
+			mVertsData[11] = sen * (c.getX() - mParent.getRenderX()) + cos * (c.getY() - mParent.getRenderY()) + mParent.getRenderY();
 
-			mVertsData[15] = cos * (d.getX() - mParent.getX()) - sen * (d.getY() - mParent.getY()) + mParent.getX();
-			mVertsData[16] = sen * (d.getX() - mParent.getX()) + cos * (d.getY() - mParent.getY()) + mParent.getY();
+			mVertsData[15] = cos * (d.getX() - mParent.getRenderX()) - sen * (d.getY() - mParent.getRenderY()) + mParent.getRenderX();
+			mVertsData[16] = sen * (d.getX() - mParent.getRenderX()) + cos * (d.getY() - mParent.getRenderY()) + mParent.getRenderY();
 
-			mVertsData[20] = cos * (a.getX() - mParent.getX()) - sen * (a.getY() - mParent.getY()) + mParent.getX();
-			mVertsData[21] = sen * (a.getX() - mParent.getX()) + cos * (a.getY() - mParent.getY()) + mParent.getY();
+			mVertsData[20] = cos * (a.getX() - mParent.getRenderX()) - sen * (a.getY() - mParent.getRenderY()) + mParent.getRenderX();
+			mVertsData[21] = sen * (a.getX() - mParent.getRenderX()) + cos * (a.getY() - mParent.getRenderY()) + mParent.getRenderY();
 
-			mVertsData[25] = cos * (b.getX() - mParent.getX()) - sen * (c.getY() - mParent.getY()) + mParent.getX();
-			mVertsData[26] = sen * (b.getX() - mParent.getX()) + cos * (c.getY() - mParent.getY()) + mParent.getY();
+			mVertsData[25] = cos * (b.getX() - mParent.getRenderX()) - sen * (c.getY() - mParent.getRenderY()) + mParent.getRenderX();
+			mVertsData[26] = sen * (b.getX() - mParent.getRenderX()) + cos * (c.getY() - mParent.getRenderY()) + mParent.getRenderY();
 
 		}
 
@@ -160,10 +158,15 @@ public class AnimatedSpriteComponent extends Component implements Renderable {
 
 		updateVertsData();
 		GameRenderer.textureProgram.useProgram();
-		GameRenderer.textureProgram.setUniforms(projectionMatrix, mTextures.get(curAnim));
+		GameRenderer.textureProgram.setUniforms(projectionMatrix, GameRenderer.textures.get(mTextures.get(curAnim)));
 		bindData();
 		GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, 6);
 
+	}
+
+	/** Moves the animation on by one game step. */
+	public void advance() {
+		if(!isPaused) mAnimations.get(curAnim).update();
 	}
 
 	public void setCurAnim(int curAnim) {
@@ -175,7 +178,7 @@ public class AnimatedSpriteComponent extends Component implements Renderable {
 	}
 
 	public void addAnimation(Context context, int srcSheet, Animation anim){
-		mTextures.add(TextureUtil.loadTexture(context, srcSheet));
+		mTextures.add(srcSheet);
 		mAnimations.add(anim);
 	}
 

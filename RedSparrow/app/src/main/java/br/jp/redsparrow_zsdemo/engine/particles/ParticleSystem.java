@@ -7,6 +7,7 @@ import android.opengl.GLES20;
 import br.jp.redsparrow_zsdemo.engine.Vector3f;
 import br.jp.redsparrow_zsdemo.engine.VertexArray;
 import br.jp.redsparrow_zsdemo.engine.Consts;
+import br.jp.redsparrow_zsdemo.engine.game.FixedTimestep;
 import br.jp.redsparrow_zsdemo.engine.shaders.ParticleShaderProg;
 
 public class ParticleSystem{
@@ -25,8 +26,6 @@ public class ParticleSystem{
 	private float[] particles;
 
 	private VertexArray vertexArray;
-	
-	private long startTime;
 	private float curTime;
 	
 	private int mMaxParticleCount;
@@ -38,8 +37,6 @@ public class ParticleSystem{
 		particles = new float[maxParticleCount * TOTAL_COMPONENT_COUNT];
 		vertexArray = new VertexArray(particles);
 		mMaxParticleCount = maxParticleCount;
-				
-		startTime = System.nanoTime();
 
 	}
 
@@ -95,12 +92,15 @@ public class ParticleSystem{
 				PARTICLE_START_TIME_COMPONENT_COUNT, STRIDE);
 	}
 
-	public void render(ParticleShaderProg shader, float[] projectionMatrix) {
-		
-		curTime = (System.nanoTime() - startTime) / 1000000000f;
+	/** Moves the particles on; they run on game time, so they freeze when it does. */
+	public void advance(float seconds) {
+		curTime += seconds;
+	}
+
+	public void render(ParticleShaderProg shader, float[] projectionMatrix, float alpha) {
 		
 		shader.useProgram();
-		shader.setUniforms(projectionMatrix, curTime);
+		shader.setUniforms(projectionMatrix, curTime - (1 - alpha) * FixedTimestep.STEP_SECONDS);
 		bindData(shader);
 		
 		GLES20.glDrawArrays(GLES20.GL_POINTS, 0, currentParticleCount);

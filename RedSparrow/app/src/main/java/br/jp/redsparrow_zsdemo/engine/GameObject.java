@@ -3,6 +3,7 @@ package br.jp.redsparrow_zsdemo.engine;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import br.jp.redsparrow_zsdemo.engine.components.AnimatedSpriteComponent;
 import br.jp.redsparrow_zsdemo.engine.components.Component;
 import br.jp.redsparrow_zsdemo.engine.game.Game;
 import br.jp.redsparrow_zsdemo.engine.game.ObjectType;
@@ -19,6 +20,10 @@ public class GameObject {
 	private Bounds mBounds;
 	private double mRotation;
 
+	//Posicao no passo anterior e posicao de desenho, entre os dois ultimos passos
+	private float mPrevX, mPrevY;
+	private float mRenderX, mRenderY;
+
 	private HashMap<String, Component> mUpdatableComponents;
 	private HashMap<String, Component> mRenderableComponents;
 //	private ArrayList<Component> mUpdatableComponents;
@@ -33,6 +38,9 @@ public class GameObject {
 
 	public GameObject(Bounds bounds) {
 
+		mPrevX = mRenderX = bounds.getCenter().getX();
+		mPrevY = mRenderY = bounds.getCenter().getY();
+
 		mBounds = bounds;
 
 		mUpdatableComponents = new HashMap<String,Component>();
@@ -43,6 +51,31 @@ public class GameObject {
 		mCurMessages = new ArrayList<Message>();
 		mMessagesToRemove = new ArrayList<Message>();
 
+	}
+
+	/** Call before each game step, so that movement can be smoothed when drawing. */
+	public void beginStep() {
+		mPrevX = getX();
+		mPrevY = getY();
+	}
+
+	public void interpolate(float alpha) {
+		mRenderX = mPrevX + (getX() - mPrevX) * alpha;
+		mRenderY = mPrevY + (getY() - mPrevY) * alpha;
+	}
+
+	public float getRenderX() {
+		return mRenderX;
+	}
+
+	public float getRenderY() {
+		return mRenderY;
+	}
+
+	public void advanceAnimations() {
+		for (Component comp : mRenderableComponents.values()) {
+			if(comp instanceof AnimatedSpriteComponent) ((AnimatedSpriteComponent) comp).advance();
+		}
 	}
 
 	public void update(Game game) {

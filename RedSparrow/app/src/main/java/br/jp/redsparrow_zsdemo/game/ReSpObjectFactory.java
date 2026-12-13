@@ -84,7 +84,7 @@ public class ReSpObjectFactory extends ObjectFactory {
 						R.drawable.alpha_pixel, new Animation(10, 10));
 
 				obj.addComponent("Sound",
-						new SoundComponent(game.getContext(), obj, R.raw.test_shot_hit));
+						new SoundComponent(game.getSoundBank(), obj, R.raw.test_shot_hit));
 				((SoundComponent) obj.getUpdatableComponent("Sound"))
 				.setSoundVolume(0, 0.01f, 0.01f);
 				((SoundComponent) obj.getUpdatableComponent("Sound")).addSound(R.raw.test_explosion);
@@ -93,7 +93,7 @@ public class ReSpObjectFactory extends ObjectFactory {
 						new PlayerGunComponent(obj));
 
 				obj.addComponent("Stats",
-						new PlayerStatsComponent(obj, 10));
+						new PlayerStatsComponent(obj, Balance.PLAYER_HEALTH));
 				
 //				typeCounts.set(0, typeCounts.get(0) +1);
 				
@@ -120,7 +120,7 @@ public class ReSpObjectFactory extends ObjectFactory {
 				((AnimatedSpriteComponent) obj.getRenderableComponent("AnimatedSprite")).addAnimation( game.getContext(), R.drawable.explosion_test,new Animation(5, 4));
 
 				obj.addComponent("Sound",
-						new SoundComponent(game.getContext(), obj, R.raw.test_explosion));
+						new SoundComponent(game.getSoundBank(), obj, R.raw.test_explosion));
 				((SoundComponent) obj.getUpdatableComponent("Sound"))
 				.setSoundVolume(0, 0.005f, 0.005f);
 
@@ -155,7 +155,7 @@ public class ReSpObjectFactory extends ObjectFactory {
 				((AnimatedSpriteComponent) obj.getRenderableComponent("AnimatedSprite")).addAnimation( game.getContext(), R.drawable.explosion_test,new Animation(5, 4));
 
 				obj.addComponent("Sound",
-						new SoundComponent(game.getContext(), obj, R.raw.test_explosion));
+						new SoundComponent(game.getSoundBank(), obj, R.raw.test_explosion));
 				((SoundComponent) obj.getUpdatableComponent("Sound"))
 				.setSoundVolume(0, 0.005f, 0.005f);
 
@@ -190,7 +190,7 @@ public class ReSpObjectFactory extends ObjectFactory {
 				((AnimatedSpriteComponent) obj.getRenderableComponent("AnimatedSprite")).addAnimation(game.getContext(), R.drawable.explosion_test, new Animation(5, 4));
 
 				obj.addComponent("Sound",
-						new SoundComponent(game.getContext(), obj, R.raw.test_explosion));
+						new SoundComponent(game.getSoundBank(), obj, R.raw.test_explosion));
 				((SoundComponent) obj.getUpdatableComponent("Sound"))
 				.setSoundVolume(0, 0.005f, 0.005f);
 
@@ -224,7 +224,7 @@ public class ReSpObjectFactory extends ObjectFactory {
 				((AnimatedSpriteComponent) obj.getRenderableComponent("AnimatedSprite")).addAnimation( game.getContext(), R.drawable.explosion_test,new Animation(5, 4));
 
 				obj.addComponent("Sound",
-						new SoundComponent(game.getContext(), obj, R.raw.test_explosion));
+						new SoundComponent(game.getSoundBank(), obj, R.raw.test_explosion));
 				((SoundComponent) obj.getUpdatableComponent("Sound"))
 						.setSoundVolume(0, 0.005f, 0.005f);
 

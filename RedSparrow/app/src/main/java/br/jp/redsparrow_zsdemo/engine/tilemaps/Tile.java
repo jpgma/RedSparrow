@@ -8,7 +8,6 @@ import br.jp.redsparrow_zsdemo.engine.Consts;
 import br.jp.redsparrow_zsdemo.engine.game.Game;
 
 import br.jp.redsparrow_zsdemo.engine.game.GameRenderer;
-import br.jp.redsparrow_zsdemo.engine.util.TextureUtil;
 
 
 public class Tile {
@@ -94,7 +93,7 @@ public class Tile {
 	public void render(Game game, float[] projectionMatrix) {
 
 		GameRenderer.textureProgram.useProgram();
-		GameRenderer.textureProgram.setUniforms(projectionMatrix, mTexture);
+		GameRenderer.textureProgram.setUniforms(projectionMatrix, GameRenderer.textures.get(mTexture));
 		bindData();
 		GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, 6);
 
@@ -121,7 +120,7 @@ public class Tile {
 	}
 
 	public void setTexture(Context context, int texture) {
-		this.mTexture = TextureUtil.loadTexture(context, texture);
+		this.mTexture = texture;
 	}
 
 }

@@ -9,7 +9,6 @@ import br.jp.redsparrow_zsdemo.engine.GameObject;
 import br.jp.redsparrow_zsdemo.engine.Renderable;
 import br.jp.redsparrow_zsdemo.engine.Vector2f;
 import br.jp.redsparrow_zsdemo.engine.game.GameRenderer;
-import br.jp.redsparrow_zsdemo.engine.util.TextureUtil;
 
 public class RelSpriteComponent extends Component implements Renderable   {
 	
@@ -40,7 +39,7 @@ public class RelSpriteComponent extends Component implements Renderable   {
 
 		isVisible = true;
 		
-		mTexture = TextureUtil.loadTexture(context, imgId);
+		mTexture = imgId;
 
 		mRelPosition = relativePosition;
 		mCurPosition = new Vector2f(0, 0);
@@ -58,7 +57,7 @@ public class RelSpriteComponent extends Component implements Renderable   {
 			Vector2f relativePosition, float width, float height) {
 		super( parent);
 
-		mTexture = TextureUtil.loadTexture(context, imgId);
+		mTexture = imgId;
 
 		mRelPosition = relativePosition;
 		mCurPosition = new Vector2f(0, 0);
@@ -209,7 +208,7 @@ public class RelSpriteComponent extends Component implements Renderable   {
 		if (isVisible) {
 			updateVertsData();
 			GameRenderer.textureProgram.useProgram();
-			GameRenderer.textureProgram.setUniforms(projectionMatrix, mTexture);
+			GameRenderer.textureProgram.setUniforms(projectionMatrix, GameRenderer.textures.get(mTexture));
 			bindData();
 			GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, 6);
 		}

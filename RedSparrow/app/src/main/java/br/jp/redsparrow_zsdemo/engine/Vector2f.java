@@ -29,7 +29,8 @@ public class Vector2f {
 	}
 	
 	public Vector2f normalize (){
-		return div(length());
+		float length = length();
+		return length == 0 ? new Vector2f(0, 0) : div(length);
 	}
 	
 	public void setLength (float length) {

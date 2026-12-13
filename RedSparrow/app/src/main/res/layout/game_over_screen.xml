@@ -1,97 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/gameOverLayout"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:layout_gravity="center"
+    android:layout_height="wrap_content"
     android:gravity="center"
-    tools:context="br.jp.redsparrow_zsdemo.engine.menu.EnterNameDialog"
-    android:id="@+id/gameOverLayout">
+    android:orientation="vertical"
+    android:padding="16dp">
 
+    <TextView
+        android:id="@+id/gameOver0"
+        style="@style/GameOverText"
+        android:text="@string/gameOver0"
+        android:textSize="50sp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="?android:attr/textAppearanceLarge"
-                android:text="@string/gameOver0"
-                android:textColor="@android:color/holo_red_dark"
-                android:id="@+id/gameOver0"
-                android:textSize="50dp"
-                android:gravity="center"
-                android:layout_gravity="center_horizontal" />
+    <TextView
+        android:id="@+id/gameOver1"
+        style="@style/GameOverText"
+        android:text="@string/gameOver1"
+        android:textSize="30sp" />
 
-            <TextView
-                android:paddingTop="15dp"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="?android:attr/textAppearanceLarge"
-                android:text="@string/gameOver1"
-                android:textColor="@android:color/holo_red_dark"
-                android:id="@+id/gameOver1"
-                android:textSize="30dp"
-                android:gravity="center"
-                android:layout_gravity="center_horizontal" />
+    <TextView
+        android:id="@+id/gameOver2"
+        style="@style/GameOverText"
+        android:paddingBottom="10dp"
+        android:text="@string/gameOver2" />
 
-            <TextView
-                android:paddingTop="10dp"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="?android:attr/textAppearanceLarge"
-                android:text="@string/gameOver2"
-                android:textColor="@android:color/holo_red_dark"
-                android:id="@+id/gameOver2"
-                android:textSize="25dp"
-                android:gravity="center"
-                android:layout_gravity="center_horizontal"
-                android:paddingBottom="10dp"/>
+    <EditText
+        android:id="@+id/nomeEditText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:autofillHints="personName"
+        android:background="@android:color/transparent"
+        android:gravity="center"
+        android:hint="@string/nomeEditText"
+        android:imeOptions="actionDone"
+        android:inputType="textPersonName|textNoSuggestions"
+        android:maxLength="16"
+        android:textColor="@color/red_light"
+        android:textColorHint="@color/red_dark"
+        android:textSize="44sp" />
 
-            <EditText
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:inputType="textPersonName"
-                android:hint="nome aqui"
-                android:textColorHint="@android:color/holo_red_light"
-                android:id="@+id/nomeEditText"
-                android:gravity="center"
-                android:background="@android:color/transparent"
-                android:textColor="@android:color/holo_red_light"
-                android:textSize="50dp"
-                android:layout_gravity="center_horizontal" />
+    <TextView
+        android:id="@+id/gameOver3"
+        style="@style/GameOverText"
+        android:text="@string/gameOver3" />
 
-            <TextView
-                android:paddingTop="10dp"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="?android:attr/textAppearanceLarge"
-                android:text="@string/gameOver3"
-                android:textColor="@android:color/holo_red_dark"
-                android:id="@+id/gameOver3"
-                android:textSize="25dp"
-                android:gravity="center"
-                android:layout_gravity="center_horizontal"/>
+    <TextView
+        android:id="@+id/gameOverKillPoints"
+        style="@style/GameOverText"
+        android:textColor="@color/red_light"
+        android:textSize="50sp" />
 
-            <TextView
-                android:paddingTop="10dp"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="?android:attr/textAppearanceLarge"
-                android:text="0"
-                android:textColor="@android:color/holo_red_light"
-                android:id="@+id/gameOverKillPoints"
-                android:textSize="50dp"
-                android:gravity="center"
-                android:layout_gravity="center_horizontal"/>
+    <TextView
+        android:id="@+id/gameOver4"
+        style="@style/GameOverText"
+        android:text="@string/gameOver4" />
 
-            <TextView
-                android:paddingTop="10dp"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="?android:attr/textAppearanceLarge"
-                android:text="@string/gameOver4"
-                android:textColor="@android:color/holo_red_dark"
-                android:id="@+id/gameOver4"
-                android:textSize="25dp"
-                android:gravity="center"
-                android:layout_gravity="center_horizontal"/>
+    <Button
+        android:id="@+id/saveButton"
+        style="@style/MenuButton"
+        android:layout_marginTop="16dp"
+        android:text="@string/save_score" />
 
+    <Button
+        android:id="@+id/playAgainButton"
+        style="@style/MenuButton"
+        android:text="@string/play_again" />
+
+    <Button
+        android:id="@+id/menuButton"
+        style="@style/MenuButton"
+        android:text="@string/back_to_menu" />
 </LinearLayout>

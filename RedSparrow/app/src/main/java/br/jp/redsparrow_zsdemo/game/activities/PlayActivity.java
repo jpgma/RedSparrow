@@ -2,392 +2,276 @@ package br.jp.redsparrow_zsdemo.game.activities;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.ConfigurationInfo;
-import android.graphics.Color;
-import android.graphics.Typeface;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
-import android.media.MediaPlayer;
-import android.opengl.GLSurfaceView;
+import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
-import android.view.Gravity;
-import android.view.MotionEvent;
 import android.view.View;
-import android.view.View.OnClickListener;
-import android.view.View.OnTouchListener;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.RelativeLayout;
-import android.widget.RelativeLayout.LayoutParams;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.window.OnBackInvokedDispatcher;
+
 import br.jp.redsparrow_zsdemo.R;
+import br.jp.redsparrow_zsdemo.engine.audio.MusicPlayer;
 import br.jp.redsparrow_zsdemo.engine.game.GameView;
+import br.jp.redsparrow_zsdemo.engine.game.ScoreSystem;
 import br.jp.redsparrow_zsdemo.game.ReSpGame;
+import br.jp.redsparrow_zsdemo.game.ReSpInputHandler;
+import br.jp.redsparrow_zsdemo.game.Settings;
 import br.jp.redsparrow_zsdemo.game.objecttypes.basicplayer.PlayerGunComponent;
+import br.jp.redsparrow_zsdemo.game.ui.ControlsView;
+import br.jp.redsparrow_zsdemo.game.ui.HealthBarView;
+import br.jp.redsparrow_zsdemo.game.ui.SystemBars;
 
-public class PlayActivity extends Activity implements OnTouchListener, SensorEventListener {
+public class PlayActivity extends Activity implements SensorEventListener {
 
-	private RelativeLayout mRelLayout;
 	private GameView mGameView;
 	private ReSpGame game;
+	private Settings mSettings;
 
-	Sensor mSensorAccelerometer;
-	SensorManager mSensorManager;
+	private SensorManager mSensorManager;
+	private Sensor mSensorAccelerometer;
 
-	//	private ImageView ammoDisplay;
-	//	private ImageView ammo;
-	private TextView gameOver;
-	
-	private TextView upgradeButton;
-	
-	private Button pauseButton;
-	private TextView killPoints;
+	private ControlsView mControls;
+	private View mHud;
+	private HealthBarView mHealthBar;
+	private Button mUpgradeButton;
+	private TextView mKillPoints;
+	private View mPauseMenu;
 
-	private MediaPlayer mp;
+	private View mGameOverScreen;
+	private EditText mNameIn;
+	private Button mSaveButton;
+	private MusicPlayer mGameOverMusic;
+
+	private boolean mPaused;
+	private boolean mGameOver;
+	private boolean mScoreSaved;
+	private long mKills;
+
 	private int upgrades = 2;
-	//	private boolean rendererSet;
 
-	@SuppressLint("ClickableViewAccessibility")
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
-		getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN |
-		                                                 View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
-		                                                 View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
-
-		mGameView = new GameView(this);
-		game = new ReSpGame(this);
-
-		final ActivityManager activityManager = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
-		final ConfigurationInfo confInfo = activityManager.getDeviceConfigurationInfo();
-		final boolean supES2 = confInfo.reqGlEsVersion >= 0x20000;
-
-		if(supES2){
-
-			mGameView.setEGLContextClientVersion(2);
-
-			mGameView.setOnTouchListener(this);
-			mSensorManager = (SensorManager) this.getSystemService(Context.SENSOR_SERVICE);
-			mSensorAccelerometer = mSensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
-			mSensorManager.registerListener(this, mSensorAccelerometer, SensorManager.SENSOR_DELAY_GAME);
-
-
-			mGameView.setRenderer(game.getRenderer());
-			mGameView.setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);
-			//			rendererSet = true;
-
-		}else{
-			Toast.makeText(this, " Aparelho n�o suporta OpenGL ES 2.0 ", Toast.LENGTH_LONG).show();
-			return;
-		}
-		mRelLayout = new RelativeLayout(this);
-
-		mRelLayout.addView(mGameView);
-
-		//		ammoDisplay = new ImageView(this);
-		//
-		RelativeLayout.LayoutParams layoutParams = new RelativeLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-		//		layoutParams.addRule(RelativeLayout.ALIGN_TOP);
-		//		ammoDisplay.setLayoutParams(layoutParams);
-		//		ammoDisplay.setBackgroundResource(R.drawable.ammo_display_test);
-		//		ammoDisplay.setAlpha(0.5f);
-		//		mRelLayout.addView(ammoDisplay);
-		//
-		//		ammo = new ImageView(this);
-		//
-		//		layoutParams = new RelativeLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-		////		layoutParams.addRule(RelativeLayout.tra);
-		////		ammo.setLayoutParams(layoutParams);
-		//		ammo.setScaleX(10);
-		//		ammo.setScaleY(10);
-		//		ammo.setFadingEdgeLength(1);
-		//		ammo.setX(ammoDisplay.getWidth()/2);
-		//		ammo.setBackgroundResource(R.drawable.player_projectile_1);
-		//		ammo.setAlpha(0.5f);
-		//		ammo.setOnClickListener(new OnClickListener() {
-		//			@Override
-		//			public void onClick(View v) {
-		//				if(((PlayerGunComponent)game.getWorld().getPlayer().getUpdatableComponent("Gun")).getBulletTypeCount()>1)
-		//				{
-		//					((PlayerGunComponent)game.getWorld().getPlayer().getUpdatableComponent("Gun")).switchNextBulletType();
-		//					ammo.setBackgroundResource(R.drawable.player_projectile_2);
-		//				}
-		//			}
-		//		});
-		//		mRelLayout.addView(ammo);
-
-
-		pauseButton = new Button(this);
-
-		layoutParams = new RelativeLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-		layoutParams.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
-		layoutParams.addRule(RelativeLayout.ALIGN_PARENT_TOP);
-		pauseButton.setLayoutParams(layoutParams);
-		pauseButton.setBackgroundResource(R.drawable.pause_buton);
-		pauseButton.setAlpha(0.5f);
-		pauseButton.setOnClickListener(new OnClickListener() {
-			@Override
-			public void onClick(View v) {
-				if( !game.getWorld().isPaused() ) {
-					game.getWorld().pause();
-					pauseButton.setBackgroundResource(R.drawable.play_button_v1);
-					killPoints.setVisibility(View.GONE);
-					upgradeButton.setVisibility(View.GONE);
-
-					//					ammo.setVisibility(View.GONE);
-					//					ammoDisplay.setVisibility(View.GONE);
-					//					pauseButton.setX();
-
-				}
-				else {
-					game.getWorld().resume();
-					pauseButton.setBackgroundResource(R.drawable.pause_buton);
-					pauseButton.setAlpha(0.5f);
-					killPoints.setVisibility(View.VISIBLE);
-					//					ammo.setVisibility(View.VISIBLE);
-					//					ammoDisplay.setVisibility(View.VISIBLE);
-
-				}
-			}
-		});
-		mRelLayout.addView(pauseButton);
-
-		Typeface type = Typeface.createFromAsset(getAssets(),"fonts/DisposableDroidBB.otf"); 
-		
-		killPoints = new TextView(this);
-
-		layoutParams = new RelativeLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-		layoutParams.addRule(RelativeLayout.ALIGN_PARENT_LEFT);
-		layoutParams.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
-		killPoints.setTypeface(type);
-		killPoints.setLayoutParams(layoutParams);
-		killPoints.setBackgroundResource(R.drawable.kill_points);
-		killPoints.setText("     "+0);
-		killPoints.setAlpha(0.7f);
-		//		killPoints.setOnClickListener(new OnClickListener() {
-		//			@Override
-		//			public void onClick(View v) {
-		//				
-		//			}
-		//		});
-		mRelLayout.addView(killPoints);
-
-		gameOver = new TextView(this);
-
-		layoutParams = new RelativeLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-		layoutParams.addRule(RelativeLayout.CENTER_IN_PARENT);
-		gameOver.setLayoutParams(layoutParams);
-		gameOver.setTextColor(Color.RED);
-		gameOver.setGravity(Gravity.CENTER);
-		gameOver.setTypeface(type);
-		gameOver.setTextSize(50);
-//		final Intent i = new Intent(this, MenuActivity.class);
-		gameOver.setOnClickListener(new OnClickListener() {
-			@Override
-			public void onClick(View v) {
-				onBackPressed();
-				finish();
-			}
-		});
-		gameOver.setVisibility(View.GONE);
-		mRelLayout.addView(gameOver);
-		
-		upgradeButton = new TextView(this);
-
-		layoutParams = new RelativeLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-		layoutParams.addRule(RelativeLayout.ALIGN_PARENT_LEFT);
-		layoutParams.addRule(RelativeLayout.ALIGN_PARENT_TOP);
-		upgradeButton.setLayoutParams(layoutParams);
-		upgradeButton.setTextColor(Color.YELLOW);
-		upgradeButton.setTypeface(type);
-		upgradeButton.setText("UPGRADE");
-		upgradeButton.setTextSize(30);
-		upgradeButton.setOnClickListener(new OnClickListener() {
-			@Override
-			public void onClick(View v) {
-				((PlayerGunComponent)game.getWorld().getPlayer().getUpdatableComponent("Gun"))
-				.addBulletType("BasicProjectile"+upgrades);
-				
-				upgrades++;
-				
-				upgradeButton.setVisibility(View.GONE);
-
-			}
-		});
-		upgradeButton.setVisibility(View.GONE);
-		mRelLayout.addView(upgradeButton);
-
-		setContentView(mRelLayout);
-
+		setContentView(R.layout.activity_play);
 		getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-	}
+		mGameView = findViewById(R.id.gameView);
+		mControls = findViewById(R.id.controls);
+		mHud = findViewById(R.id.hud);
+		mHealthBar = findViewById(R.id.healthBar);
+		mUpgradeButton = findViewById(R.id.upgradeButton);
+		mKillPoints = findViewById(R.id.killPoints);
+		mPauseMenu = findViewById(R.id.pauseMenu);
+		mGameOverScreen = findViewById(R.id.gameOverScreen);
+		mNameIn = findViewById(R.id.nomeEditText);
+		mSaveButton = findViewById(R.id.saveButton);
 
-	public void showUpgrade() {
-		runOnUiThread(new Runnable() {
-			@Override
-			public void run() {
-				upgradeButton.setText("UPGRADE " + (upgrades-1));
-				upgradeButton.setVisibility(View.VISIBLE);
-			}
+		SystemBars.hide(this);
+		SystemBars.keepClear(findViewById(android.R.id.content), mHud, mPauseMenu, mGameOverScreen);
+
+		mSettings = new Settings(this);
+		mSensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
+		if (!mSettings.useSticks()) {
+			mSensorAccelerometer = mSensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+		}
+
+		game = new ReSpGame(this);
+		mControls.setup(input(), mSettings.useSticks());
+		mGameView.setRenderer(game.getRenderer());
+
+		findViewById(R.id.pauseButton).setOnClickListener(v -> pauseGame());
+		findViewById(R.id.resumeButton).setOnClickListener(v -> resumeGame());
+		findViewById(R.id.quitButton).setOnClickListener(v -> finish());
+		View recalibrate = findViewById(R.id.recalibrateButton);
+		if (mSettings.useSticks()) recalibrate.setVisibility(View.GONE);
+		recalibrate.setOnClickListener(v -> {
+			input().calibrateTilt();
+			mCalibratedInPause = true;
+			Toast.makeText(this, R.string.recalibrated, Toast.LENGTH_SHORT).show();
 		});
-	}
-	
-	public void setPoints(final int points) {
-		runOnUiThread(new Runnable() {
-			@Override
-			public void run() {
-				killPoints.setText("     "+points);
-			}
+		mUpgradeButton.setOnClickListener(v -> claimUpgrade());
+
+		mSaveButton.setOnClickListener(v -> saveScore());
+		findViewById(R.id.playAgainButton).setOnClickListener(v -> {
+			saveScore();
+			startActivity(new Intent(this, PlayActivity.class));
+			finish();
 		});
-	}
+		findViewById(R.id.menuButton).setOnClickListener(v -> leaveGameOver());
 
-	private String playerName;
-	private EditText nameIn;
-	private long killsAmmountOut;
-	private TextView killsOut;
-	public void gameOver(final int points) {
-
-		final Context c = this;
-		runOnUiThread(new Runnable() {
-			@Override
-			public void run() {
-				game.getWorld().stop();
-
-				mp = MediaPlayer.create(c, R.raw.what_a_shame);
-				mp.setVolume(1,1);
-				mp.start();
-
-				setContentView(R.layout.game_over_screen);
-
-				Typeface tf = Typeface.createFromAsset(getAssets(),"fonts/DisposableDroidBB.otf");
-				TextView go0 = (TextView) findViewById(R.id.gameOver0);
-				go0.setTypeface(tf);
-				TextView go1 = (TextView) findViewById(R.id.gameOver1);
-				go1.setTypeface(tf);
-				TextView go2 = (TextView) findViewById(R.id.gameOver2);
-				go2.setTypeface(tf);
-				TextView go3 = (TextView) findViewById(R.id.gameOver3);
-				go3.setTypeface(tf);
-				TextView go4 = (TextView) findViewById(R.id.gameOver4);
-				go4.setTypeface(tf);
-
-				nameIn = (EditText) findViewById(R.id.nomeEditText);
-				killsOut = (TextView) findViewById(R.id.gameOverKillPoints);
-				killsAmmountOut = points/10;
-				killsOut.setText("" + killsAmmountOut);
-			}
-		});
-	}
-
-	@Override
-	public void onBackPressed() {
-		if(mp.isPlaying()) mp.stop();
-		if(!game.getWorld().isRunning()){
-			playerName = (nameIn.getText().toString() != null ? nameIn.getText().toString() : "Anonimo");
-			game.getScoreSystem().addScore(playerName, killsAmmountOut);
-
-			try {
-				finalize();
-			} catch (Throwable throwable) {
-				throwable.printStackTrace();
-			}
-			startActivity(new Intent(this, MenuActivity.class));
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+			getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+					OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
 		}
 	}
+
+	private ReSpInputHandler input() {
+		return (ReSpInputHandler) game.getInputHandler();
+	}
+
+	//------PAUSA--------------
+
+	/** A position the player chose on purpose isn't replaced when the game resumes. */
+	private boolean mCalibratedInPause;
+
+	private void pauseGame() {
+		if (mPaused || mGameOver) return;
+		mPaused = true;
+		mCalibratedInPause = false;
+		game.pause();
+		mControls.releaseAll();
+		mHud.setVisibility(View.GONE);
+		mPauseMenu.setVisibility(View.VISIBLE);
+	}
+
+	private void resumeGame() {
+		if (!mPaused) return;
+		mPaused = false;
+		mPauseMenu.setVisibility(View.GONE);
+		mHud.setVisibility(View.VISIBLE);
+		if (!mCalibratedInPause) input().calibrateTilt();
+		game.resume();
+	}
+
+	private void goBack() {
+		if (mGameOver) leaveGameOver();
+		else if (mPaused) resumeGame();
+		else pauseGame();
+	}
+
+	/** Only called before Android 13; newer versions use the callback registered in onCreate. */
+	@SuppressLint("GestureBackNavigation")
+	@SuppressWarnings("deprecation")
+	@Override
+	public void onBackPressed() {
+		goBack();
+	}
+
+	//------CHAMADOS PELO JOGO (thread do OpenGL)------
+
+	public void showUpgrade() {
+		runOnUiThread(() -> {
+			mUpgradeButton.setText(getString(R.string.upgrade, upgrades - 1));
+			mUpgradeButton.setVisibility(View.VISIBLE);
+		});
+	}
+
+	public void setPoints(final int points) {
+		runOnUiThread(() -> {
+			mKillPoints.setText(String.valueOf(points));
+			mKillPoints.setContentDescription(getString(R.string.points, points));
+		});
+	}
+
+	public void setHealth(final int health) {
+		runOnUiThread(() -> mHealthBar.setHealth(health));
+	}
+
+	public void gameOver(final int points) {
+		runOnUiThread(() -> {
+			if (mGameOver || isDestroyed()) return;
+			mGameOver = true;
+			mPaused = false;
+			mKills = points / 10;
+
+			mControls.releaseAll();
+			mHud.setVisibility(View.GONE);
+			mPauseMenu.setVisibility(View.GONE);
+
+			mNameIn.setText(mSettings.getPlayerName());
+			((TextView) findViewById(R.id.gameOverKillPoints)).setText(String.valueOf(mKills));
+			mGameOverScreen.setVisibility(View.VISIBLE);
+
+			mGameOverMusic = new MusicPlayer(this, R.raw.what_a_shame, false);
+			if (hasWindowFocus()) mGameOverMusic.play(1);
+		});
+	}
+
+	//------MELHORIAS--------------
+
+	private void claimUpgrade() {
+		final String bullet = "BasicProjectile" + upgrades;
+		upgrades++;
+		mGameView.queueEvent(() -> ((PlayerGunComponent) game.getWorld().getPlayer()
+				.getUpdatableComponent("Gun")).addBulletType(bullet));
+		mUpgradeButton.setVisibility(View.GONE);
+	}
+
+	//------FIM DE JOGO--------------
+
+	private void saveScore() {
+		if (!mGameOver || mScoreSaved) return;
+		mScoreSaved = true;
+
+		String name = mNameIn.getText().toString().trim();
+		mSettings.setPlayerName(name);
+		new ScoreSystem(this).addScore(name.isEmpty() ? getString(R.string.anonymous) : name, mKills);
+
+		mNameIn.setEnabled(false);
+		mSaveButton.setEnabled(false);
+		mSaveButton.setText(R.string.score_saved);
+	}
+
+	private void leaveGameOver() {
+		saveScore();
+		finish();
+	}
+
+	//------CICLO DE VIDA--------------
 
 	@Override
 	protected void onResume() {
 		super.onResume();
 		mGameView.onResume();
-		game.resume();
-		mSensorManager.registerListener(this, mSensorAccelerometer, SensorManager.SENSOR_DELAY_GAME);
+		if (mSensorAccelerometer != null) {
+			mSensorManager.registerListener(this, mSensorAccelerometer, SensorManager.SENSOR_DELAY_GAME);
+		}
 	}
 
 	@Override
 	protected void onPause() {
 		super.onPause();
-		if(mp.isPlaying()) mp.stop();
+		pauseGame();
+		if (mGameOverMusic != null) mGameOverMusic.pause();
 		mGameView.onPause();
-		game.pause();
 		mSensorManager.unregisterListener(this);
 	}
 
 	@Override
 	protected void onStop() {
 		super.onStop();
-		if(mp.isPlaying()) mp.stop();
-		game.stop();
-		mSensorManager.unregisterListener(this);
+		// The system may never bring us back, and the score shouldn't go with it
+		saveScore();
 	}
 
+	@Override
+	protected void onDestroy() {
+		super.onDestroy();
+		if (mGameOverMusic != null) mGameOverMusic.release();
+		game.release();
+	}
+
+	@Override
+	public void onWindowFocusChanged(boolean hasFocus) {
+		super.onWindowFocusChanged(hasFocus);
+		if (hasFocus) SystemBars.hide(this);
+	}
 
 	@Override
 	public void onSensorChanged(SensorEvent event) {
-		final SensorEvent se = event;
-
-		if(event.values!=null) mGameView.queueEvent(new Runnable() {
-			@Override
-			public void run() {
-				if(game!=null) game.getInputHandler().handleSensorChange(se.values);
-			}
-		});
-	}
-
-
-	@Override
-	public void onAccuracyChanged(Sensor sensor, int accuracy) {
-		// TODO Auto-generated method stub
-
+		game.getInputHandler().handleSensorChange(event.values);
 	}
 
 	@Override
-	public boolean onTouch(View v, MotionEvent event) {
-		v.performClick();
-		if(event!=null && !game.getWorld().isPaused()){
+	public void onAccuracyChanged(Sensor sensor, int accuracy) {}
 
-			final float normalizedX = (event.getX()/(float)v.getWidth())*2-1;
-			final float normalizedY = -((event.getY()/(float)v.getHeight())*2-1);
-
-			if(event.getAction()==MotionEvent.ACTION_DOWN || event.getAction()==MotionEvent.ACTION_POINTER_DOWN){
-				mGameView.queueEvent(new Runnable() {
-					@Override
-					public void run() {
-						game.getInputHandler().handleTouchPress(normalizedX,normalizedY);
-					}
-				});
-			}else if(event.getAction()==MotionEvent.ACTION_UP){
-				mGameView.queueEvent(new Runnable() {
-					@Override
-					public void run() {
-						game.getInputHandler().handleTouchRelease(normalizedX,normalizedY);
-					}
-				});
-			}else if(event.getAction()==MotionEvent.ACTION_MOVE){
-				mGameView.queueEvent(new Runnable() {
-					@Override
-					public void run() {
-						game.getInputHandler().handleTouchDrag(normalizedX,normalizedY);
-					}
-				});
-			}
-			return true;
-		}else return false;
-	}
-
-	public boolean isExStorageWritable() {
-		String state = Environment.getExternalStorageState();
-		if(Environment.MEDIA_MOUNTED.equals(state)) {
-			return true;
-		}
-		return false;
-	}
 }

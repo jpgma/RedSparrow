@@ -3,6 +3,7 @@ package br.jp.redsparrow_zsdemo.engine.game;
 import android.app.Activity;
 import android.content.Context;
 import br.jp.redsparrow_zsdemo.engine.HUD;
+import br.jp.redsparrow_zsdemo.engine.audio.SoundBank;
 import br.jp.redsparrow_zsdemo.engine.missions.MissionSystem;
 import br.jp.redsparrow_zsdemo.engine.tilemaps.Tilemap;
 
@@ -10,7 +11,7 @@ public abstract class Game {
 	
 	protected Context mContext;
 	protected Activity mActivity;
-	protected World mWorld;
+	protected volatile World mWorld;
 	protected Tilemap mTilemap;
 	protected ObjectFactory mObjFactory;
 	protected HUD mHUD;
@@ -18,7 +19,7 @@ public abstract class Game {
 	protected InputHandler mInputHandler;
 	protected MissionSystem mMissionSystem;
 	protected Camera mCamera;
-	protected ScoreSystem mScoreSystem;
+	protected SoundBank mSoundBank;
 	
 	public Game(Activity activity) {
 		mContext = activity;
@@ -27,7 +28,10 @@ public abstract class Game {
 	
 	public abstract void create();
 
-	public abstract void loop(float[] viewMatrix, float[] projMatrix, float[] viewProjMatrix);
+	/** Advances the game by one fixed step. */
+	public abstract void step();
+	/** Draws the current state; alpha is how far the display is between the last two steps. */
+	public abstract void render(float alpha);
 	public abstract void pause();
 	public abstract void resume();
 	public abstract void stop();
@@ -96,13 +100,8 @@ public abstract class Game {
 		this.mActivity = activity;
 	}
 
-	public ScoreSystem getScoreSystem() {
-		return mScoreSystem;
+	public SoundBank getSoundBank() {
+		return mSoundBank;
 	}
-
-	public void setScoreSystem(ScoreSystem mScoreSystem) {
-		this.mScoreSystem = mScoreSystem;
-	}
-
 
 }

@@ -32,7 +32,7 @@ public class EnemyAIComponent extends AIComponent {
 //			((SoundComponent) parent.getUpdatableComponent("Sound"))
 //					.setSoundVolume(0, 0.05f, 0.05f);
 //			((SoundComponent) parent.getUpdatableComponent("Sound"))
-//					.startSound(0, false);
+//					.startSound(0);
 			((GunComponent) parent.getUpdatableComponent("Gun")).shoot(
 					game.getWorld().getPlayer().getPosition().sub(parent.getPosition()));
 			

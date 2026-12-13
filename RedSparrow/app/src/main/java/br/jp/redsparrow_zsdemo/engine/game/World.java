@@ -9,8 +9,8 @@ import br.jp.redsparrow_zsdemo.R;
 import br.jp.redsparrow_zsdemo.engine.GameObject;
 import br.jp.redsparrow_zsdemo.engine.Quadtree;
 import br.jp.redsparrow_zsdemo.engine.Vector2f;
+import br.jp.redsparrow_zsdemo.engine.audio.MusicPlayer;
 import br.jp.redsparrow_zsdemo.engine.components.PhysicsComponent;
-import br.jp.redsparrow_zsdemo.engine.components.SoundComponent;
 import br.jp.redsparrow_zsdemo.engine.messages.Message;
 import br.jp.redsparrow_zsdemo.engine.particles.ParticleSystem;
 import br.jp.redsparrow_zsdemo.engine.physics.AABB;
@@ -22,8 +22,8 @@ import br.jp.redsparrow_zsdemo.game.objecttypes.basicplayer.PlayerStatsComponent
 public class World extends GameSystem{
 
 	private final String TAG = "World";
-	private boolean isRunning;
-	private boolean isPaused;
+	private volatile boolean isRunning;
+	private volatile boolean isPaused;
 
 	private GameObject mPlayer;
 	private ArrayList<GameObject> mGameObjects;
@@ -36,9 +36,10 @@ public class World extends GameSystem{
 	private AABB mUpdatingBounds;
 	private AABB mRenderingBounds;
 
-	private SoundComponent bgmSoundComponent;
-	private float bgMusicRightVol = 0.1f;
-	private float bgMusicLeftVol = 0.1f;
+	private static final float BGM_VOLUME = 0.1f;
+	private static final float BGM_FADE_PER_STEP = 0.001f;
+	private final MusicPlayer mBgm;
+	private boolean mGameOver;
 
 	private ParticleSystem mBottomParticleSystem;
 	private ParticleSystem mTopParticleSystem;
@@ -64,7 +65,7 @@ public class World extends GameSystem{
 		mRenderingBounds = new AABB(new Vector2f(0, 0), 32, 50);
 
 		//BGM
-		bgmSoundComponent = new SoundComponent(context, new GameObject(), R.raw.at_least_you_tried_greaf);
+		mBgm = new MusicPlayer(context, R.raw.at_least_you_tried_greaf, true);
 
 		//Particulas
 		mBottomParticleSystem = new ParticleSystem(10000, context);		
@@ -77,140 +78,114 @@ public class World extends GameSystem{
 
 	private void onStart(){
 		isRunning = true;
-		float targetVol[] = { bgMusicLeftVol, bgMusicRightVol };
-		bgmSoundComponent.fadeIn(0, targetVol, 1, true);
+		mBgm.fadeIn(BGM_VOLUME);
 	}
 
-	@Override
-	public void loop(Game game, float[] projectionMatrix){
-		if (isRunning) {
-			//-------LIMPANDO---------
-			mQuadTree.clear();
-			removeDead(game);
-
-			//-----SETANDO BOUNDS--------------
-			mUpdatingBounds.setCenter(mPlayer.getPosition());
-			mRenderingBounds.setCenter(mPlayer.getPosition());
-
-			//------PREECHENDO QUADTREE-------
-			for (int k=0; k < mGameObjects.size(); k++) {
-				if(Collision.isInside(mGameObjects.get(k).getPosition(), mUpdatingBounds))
-				{
-					mQuadTree.add(mGameObjects.get(k));
-				}else if(mGameObjects.get(k).getType().getSuperType().getName().equals("Projectile")) mGameObjects.get(k).die();
-			}
-
-			//-----PARTICULAS BOTTOM-----------
-			mBottomParticleSystem.render(game.getRenderer().particleProgram, projectionMatrix);
-
-			//------LOOP DO PLAYER-------------
-			mToCheck.clear();
-			mQuadTree.getToCheck(mToCheck, mPlayer.getBounds());
-			if(LogConfig.ON) Log.i("Quadtree", mToCheck.size() + " objs na leaf");
-
-			for (int i = 0; i < mToCheck.size(); i++) {
-				if (mToCheck.get(i).containsUpdatableComponent("Physics")) {
-					if (Collision.areIntersecting(mPlayer.getBounds(), mToCheck
-							.get(i).getBounds())) {
-
-						((PhysicsComponent) mToCheck.get(i)
-								.getUpdatableComponent("Physics"))
-								.collide(game, mPlayer);
-						if (mPlayer.containsUpdatableComponent("Physics"))
-							((PhysicsComponent) mPlayer
-									.getUpdatableComponent("Physics"))
-									.collide(game, mToCheck.get(i));
-
-					}
-				}
-			}
-
-			//------LOOP DOS OBJETOS-----------
-			if(mGameObjects!=null && !mGameObjects.isEmpty()){
-
-				for (int i=0; i < mGameObjects.size(); i++) {
-					mToCheck.clear();
-					mQuadTree.getToCheck(mToCheck, mGameObjects.get(i).getBounds());
-
-					if (mGameObjects.get(i).containsUpdatableComponent("Physics")) {
-						//CHECANDO COLISAO
-						for (int j = 0; j < mToCheck.size(); j++) {
-
-							if (Collision.areIntersecting(mGameObjects.get(i)
-									.getBounds(), mToCheck.get(j).getBounds())) {
-
-								((PhysicsComponent) mGameObjects.get(i)
-										.getUpdatableComponent("Physics"))
-										.collide(game, mToCheck.get(j));
-
-							}
-
-						}
-					}
-					//Update e Render se dentro limite
-					if(Collision.isInside(mGameObjects.get(i).getPosition(), mUpdatingBounds))
-					{
-						mGameObjects.get(i).update(game);
-					}
-
-					if(Collision.isInside(mGameObjects.get(i).getPosition(), mRenderingBounds))
-					{						
-						mGameObjects.get(i).render(projectionMatrix);
-					}
-
-				}
-
-
-			}
-
-			if(!mPlayer.isDead()) {
-				mPlayer.update(game);
-				mPlayer.render(projectionMatrix);
-			}
-			//			Log.i("PlayerGame", "("+mPlayer.getX()+", "+mPlayer.getY()+")");
-
-			//------PARTICULAS TOP-----------
-
-			mTopParticleSystem.render(game.getRenderer().particleProgram, projectionMatrix);
-
-
-		}else if(!isPaused) {
+	/** Advances the game by one fixed step. Nothing is drawn here. */
+	public void step(Game game){
+		if (!isRunning) {
+			if (isPaused) return;
 			onStart();
 		}
+
+		mBgm.updateFade(BGM_FADE_PER_STEP);
+
+		//-------LIMPANDO---------
+		mQuadTree.clear();
+		removeDead(game);
+		if (!isRunning) return;
+
+		mPlayer.beginStep();
+		for (int i = 0; i < mGameObjects.size(); i++) mGameObjects.get(i).beginStep();
+
+		mBottomParticleSystem.advance(FixedTimestep.STEP_SECONDS);
+		mTopParticleSystem.advance(FixedTimestep.STEP_SECONDS);
+
+		//-----SETANDO BOUNDS--------------
+		mUpdatingBounds.setCenter(mPlayer.getPosition());
+		mRenderingBounds.setCenter(mPlayer.getPosition());
+
+		//------PREECHENDO QUADTREE-------
+		for (int k=0; k < mGameObjects.size(); k++) {
+			GameObject obj = mGameObjects.get(k);
+			if(Collision.isInside(obj.getPosition(), mUpdatingBounds)) mQuadTree.add(obj);
+			else if(obj.getType().getSuperType().getName().equals("Projectile")) obj.die();
+		}
+
+		//------LOOP DO PLAYER-------------
+		mToCheck.clear();
+		mQuadTree.getToCheck(mToCheck, mPlayer.getBounds());
+		for (int i = 0; i < mToCheck.size(); i++) {
+			GameObject other = mToCheck.get(i);
+			if (other.containsUpdatableComponent("Physics")
+					&& Collision.areIntersecting(mPlayer.getBounds(), other.getBounds())) {
+				((PhysicsComponent) other.getUpdatableComponent("Physics")).collide(game, mPlayer);
+				((PhysicsComponent) mPlayer.getUpdatableComponent("Physics")).collide(game, other);
+			}
+		}
+
+		//------LOOP DOS OBJETOS-----------
+		// size() is read every time on purpose: shots fired in this step move in this step
+		for (int i = 0; i < mGameObjects.size(); i++) {
+			GameObject obj = mGameObjects.get(i);
+
+			//CHECANDO COLISAO
+			if (obj.containsUpdatableComponent("Physics")) {
+				mToCheck.clear();
+				mQuadTree.getToCheck(mToCheck, obj.getBounds());
+				for (int j = 0; j < mToCheck.size(); j++) {
+					GameObject other = mToCheck.get(j);
+					if (Collision.areIntersecting(obj.getBounds(), other.getBounds())) {
+						((PhysicsComponent) obj.getUpdatableComponent("Physics")).collide(game, other);
+					}
+				}
+			}
+
+			if(Collision.isInside(obj.getPosition(), mUpdatingBounds)) obj.update(game);
+			if(Collision.isInside(obj.getPosition(), mRenderingBounds)) obj.advanceAnimations();
+		}
+
+		if(!mPlayer.isDead()) {
+			mPlayer.update(game);
+			mPlayer.advanceAnimations();
+		}
 	}
 
-	public synchronized void pause(){
+	/** Draws the world between its last two steps; alpha goes from 0 (previous) to 1 (latest). */
+	public void render(Game game, float[] projectionMatrix, float alpha) {
+		mBottomParticleSystem.render(game.getRenderer().particleProgram, projectionMatrix, alpha);
+
+		for (int i = 0; i < mGameObjects.size(); i++) {
+			GameObject obj = mGameObjects.get(i);
+			if(Collision.isInside(obj.getPosition(), mRenderingBounds)) {
+				obj.interpolate(alpha);
+				obj.render(projectionMatrix);
+			}
+		}
+
+		if(!mPlayer.isDead()) mPlayer.render(projectionMatrix);
+
+		mTopParticleSystem.render(game.getRenderer().particleProgram, projectionMatrix, alpha);
+	}
+
+	public void pause(){
 		isRunning = false;
 		isPaused = true;
-		try {
-			bgmSoundComponent.pauseSound(0);
-		} catch (Exception e) {
-
-		}
+		mBgm.pause();
 	}
 
 	public void resume(){
 		isPaused = false;
-		//		bgMusic.start();
 	}
 
 	public void stop(){
-		isRunning = false;
-		isPaused = true;
-		try {
-			bgmSoundComponent.stopSound(0);
-			bgmSoundComponent.releaseSound(0);
-		} catch (Exception e) {
-
-		}
+		pause();
 	}
 
-	public SoundComponent getBgmSoundComponent() {
-		return bgmSoundComponent;
-	}
-
-	public void setBgmSoundComponent(SoundComponent soundComponent) {
-		bgmSoundComponent = soundComponent;
+	/** Frees the music; the world can't be used afterwards. */
+	public void release(){
+		pause();
+		mBgm.release();
 	}
 
 	public GameObject getPlayer() {
@@ -290,22 +265,15 @@ public class World extends GameSystem{
 		if(LogConfig.ON && mToRemove.size() > 0) Log.i(TAG, mToRemove.size() + " objeto(s) morto(s) removido(s)");
 		mGameObjects.removeAll(mToRemove);
 
-		if(mPlayer.isDead() && !mGameObjects.isEmpty()) {
+		if(mPlayer.isDead() && !mGameOver) {
+			mGameOver = true;
+			stop();
 			onPlayerDeath(game);
 		}
 	}
 
 	private void onPlayerDeath(Game game) {
-		//-----Teste------
-		//		mGameObjects.set(0, game.getObjFactory().createObject(game.getContext(), OBJECT_TYPE.PLAYER, mGameObjects.get(0).getX(), mGameObjects.get(0).getY()));
-
-		//		mGameObjects.get(0).setUpdatableComponent("Physics", new PlayerPhysicsComponent(mGameObjects.get(0)));
-
-			//		mPlayer = null;
-//			setPlayer(game.getObjFactory().create("BasicPlayer", 0, 0));
-			//		
 		((PlayActivity) game.getActivity()).gameOver(((PlayerStatsComponent)mPlayer.getUpdatableComponent("Stats")).getKillPoints());
-			//------------------
 	}
 
 	public void removeObject(int index){

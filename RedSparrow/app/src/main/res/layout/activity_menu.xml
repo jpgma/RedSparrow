@@ -1,10 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:layout_gravity="center"
-    android:id="@+id/menuLayout">
+    android:layout_height="match_parent">
 
+    <br.jp.redsparrow_zsdemo.engine.game.GameView
+        android:id="@+id/gameView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 
-</LinearLayout>
+    <FrameLayout
+        android:id="@+id/menuLayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <ImageView
+            android:id="@+id/splash"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitStart"
+            android:src="@drawable/intro_splash" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageButton
+                android:id="@+id/playButton"
+                android:layout_width="224dp"
+                android:layout_height="93dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="@string/play"
+                android:scaleType="fitCenter"
+                android:src="@drawable/play_button_v1" />
+
+            <Button
+                android:id="@+id/controlsButton"
+                style="@style/MenuButton"
+                android:layout_marginTop="48dp"
+                android:textSize="26sp" />
+
+            <TextView
+                android:id="@+id/controlsHint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:gravity="center"
+                android:textColor="@color/red_light"
+                android:textSize="20sp" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/scoresButton"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="12dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/title_activity_high_scores"
+            android:scaleType="fitCenter"
+            android:src="@drawable/hiscores" />
+    </FrameLayout>
+</FrameLayout>

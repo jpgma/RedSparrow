@@ -1,111 +1,59 @@
 package br.jp.redsparrow_zsdemo.engine.game;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import android.os.Environment;
+import android.content.Context;
+import android.util.AtomicFile;
 import android.util.Log;
 
-public class ScoreSystem extends GameSystem {
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 
-	private final String TAG = "ScoreSystem";
-	private String dirName;
-	private File scoresFile;
+/** Keeps the high scores in the app's private storage, so no permission is needed. */
+public class ScoreSystem {
 
-	public ScoreSystem(Game game, String dirName) {
-		super(game);
-		this.dirName = dirName;
-		try {
+	private static final String TAG = "ScoreSystem";
 
-			String dir = Environment.getExternalStorageDirectory().getAbsolutePath() + File.separator;
+	private final AtomicFile mFile;
+	private ScoreTable mTable;
 
-			File dirFile = new File(dir, dirName);
-			dirFile.mkdirs();
-
-			String fileName = ".scores";
-			scoresFile = new File(dirFile, fileName);
-
-			if(scoresFile.createNewFile()) {				
-
-				FileWriter writer = new FileWriter(scoresFile);
-				BufferedWriter buffWriter = new BufferedWriter(writer);
-
-				buffWriter.write("p Zamooni Slayer");
-				buffWriter.newLine();
-				buffWriter.write("s 10001019");
-				buffWriter.newLine();
-				buffWriter.write("s 9399323");
-
-				buffWriter.close();
-			}
-
-			Log.i( TAG, scoresFile.toString());
-
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
-
+	public ScoreSystem(Context context) {
+		mFile = new AtomicFile(new File(context.getFilesDir(), "scores.txt"));
+		load();
 	}
 
-	@SuppressWarnings("unchecked")
-	public void addScore(String playerName, long killCount) {
-
+	private void load() {
 		try {
-
-			BufferedReader reader = new BufferedReader(new FileReader(scoresFile));
-			String line = null;
-			String curPlayer = null;
-			Map<String, List<Long>> scores = new HashMap<String, List<Long>>();
-
-			while ((line = reader.readLine())!=null){
-				String[] lineParts = line.split("[ ]+");
-
-				StringBuilder builder;
-				if (lineParts[0].equals("p")) {
-					builder = new StringBuilder();
-					for (int i = 1; i < lineParts.length; i++) {
-						builder.append(lineParts[i]);
-					}
-					curPlayer = builder.toString();
-					scores.put(curPlayer, new ArrayList<Long>());
-				} else if (lineParts[0].equals("s")) {
-					scores.get(curPlayer).add(Long.parseLong(lineParts[1]));
-				}
-			}
-
-			if(scores.get(playerName)!=null){
-				scores.get(playerName).add(killCount);
-			}else{
-				scores.put(playerName, new ArrayList<Long>());
-				scores.get(playerName).add(killCount);
-			}
-
-			FileWriter writer = new FileWriter(scoresFile);
-			BufferedWriter buffWriter = new BufferedWriter(writer);
-
-			for(String name : scores.keySet()){
-				buffWriter.write("p "+name);
-				buffWriter.newLine();
-				for(long score : scores.get(name)){
-					buffWriter.write("s "+score);
-					buffWriter.newLine();
-				}
-			}
-
-			buffWriter.close();
-
+			mTable = ScoreTable.parse(new String(mFile.readFully(), StandardCharsets.UTF_8));
+		} catch (FileNotFoundException e) {
+			// Primeira vez: so o lendario Zamooni Slayer
+			mTable = new ScoreTable();
+			mTable.add("Zamooni Slayer", 10001019);
+			mTable.add("Zamooni Slayer", 9399323);
 		} catch (IOException e) {
-			e.printStackTrace();
+			Log.e(TAG, "Nao foi possivel ler os recordes", e);
+			mTable = new ScoreTable();
 		}
+	}
 
+	public List<ScoreTable.Score> getScores() {
+		return mTable.getScores();
+	}
+
+	public void addScore(String playerName, long killCount) {
+		mTable.add(playerName, killCount);
+
+		FileOutputStream out = null;
+		try {
+			out = mFile.startWrite();
+			out.write(mTable.serialize().getBytes(StandardCharsets.UTF_8));
+			mFile.finishWrite(out);
+		} catch (IOException e) {
+			Log.e(TAG, "Nao foi possivel salvar os recordes", e);
+			if (out != null) mFile.failWrite(out);
+		}
 	}
 
 }

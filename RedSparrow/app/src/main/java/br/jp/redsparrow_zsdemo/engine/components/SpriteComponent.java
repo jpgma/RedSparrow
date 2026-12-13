@@ -8,7 +8,6 @@ import br.jp.redsparrow_zsdemo.engine.Renderable;
 import br.jp.redsparrow_zsdemo.engine.Vector2f;
 import br.jp.redsparrow_zsdemo.engine.VertexArray;
 import br.jp.redsparrow_zsdemo.engine.game.GameRenderer;
-import br.jp.redsparrow_zsdemo.engine.util.TextureUtil;
 
 public class SpriteComponent extends Component implements Renderable {
 	
@@ -30,7 +29,7 @@ public class SpriteComponent extends Component implements Renderable {
 	
 		super(parent);
 
-		mTexture = TextureUtil.loadTexture(context, imgId);
+		mTexture = imgId;
 
 		mVertsData = new float[30];
 
@@ -46,7 +45,7 @@ public class SpriteComponent extends Component implements Renderable {
 	public SpriteComponent(Context context, int imgId, GameObject parent, float sizeOffsetX, float sizeOffsetY) {
 		super(parent);
 
-		mTexture = TextureUtil.loadTexture(context, imgId);
+		mTexture = imgId;
 
 		mVertsData = new float[30];
 
@@ -62,18 +61,18 @@ public class SpriteComponent extends Component implements Renderable {
 	private void updateVertsData(){
 
 		//X Y Z                                                                                           
-		mVertsData[0] = mParent.getX() + mParent.getWidth() / 2 + mSizeOffset[0];  //right 
-		mVertsData[1] = mParent.getY() + mParent.getHeight() / 2 + mSizeOffset[1]; //top
+		mVertsData[0] = mParent.getRenderX() + mParent.getWidth() / 2 + mSizeOffset[0];  //right 
+		mVertsData[1] = mParent.getRenderY() + mParent.getHeight() / 2 + mSizeOffset[1]; //top
 		mVertsData[2] = 1f;
 
 		//X Y Z
-		mVertsData[5] = mParent.getX() - mParent.getWidth() / 2 - mSizeOffset[0];  //left
+		mVertsData[5] = mParent.getRenderX() - mParent.getWidth() / 2 - mSizeOffset[0];  //left
 		mVertsData[6] = mVertsData[1];                                         //top		
 		mVertsData[7] = mVertsData[2];
 
 		//X Y Z
 		mVertsData[10] = mVertsData[5];                                         //left
-		mVertsData[11] = mParent.getY() - mParent.getHeight() / 2 - mSizeOffset[1]; //bottom
+		mVertsData[11] = mParent.getRenderY() - mParent.getHeight() / 2 - mSizeOffset[1]; //bottom
 		mVertsData[12] = mVertsData[2];
 
 		//X Y Z
@@ -101,27 +100,28 @@ public class SpriteComponent extends Component implements Renderable {
 			Vector2f c = new Vector2f(mVertsData[10], mVertsData[11]);
 			Vector2f d = new Vector2f(mVertsData[15], mVertsData[16]);
 
-			mVertsData[0] = cos * (a.getX() - mParent.getX()) - sen * (a.getY() - mParent.getY()) + mParent.getX();
-			mVertsData[1] = sen * (a.getX() - mParent.getX()) + cos * (a.getY() - mParent.getY()) + mParent.getY();
+			mVertsData[0] = cos * (a.getX() - mParent.getRenderX()) - sen * (a.getY() - mParent.getRenderY()) + mParent.getRenderX();
+			mVertsData[1] = sen * (a.getX() - mParent.getRenderX()) + cos * (a.getY() - mParent.getRenderY()) + mParent.getRenderY();
 
-			mVertsData[5] = cos * (b.getX() - mParent.getX()) - sen * (b.getY() - mParent.getY()) + mParent.getX();
-			mVertsData[6] = sen * (b.getX() - mParent.getX()) + cos * (b.getY() - mParent.getY()) + mParent.getY();
+			mVertsData[5] = cos * (b.getX() - mParent.getRenderX()) - sen * (b.getY() - mParent.getRenderY()) + mParent.getRenderX();
+			mVertsData[6] = sen * (b.getX() - mParent.getRenderX()) + cos * (b.getY() - mParent.getRenderY()) + mParent.getRenderY();
 
-			mVertsData[10] = cos * (c.getX() - mParent.getX()) - sen * (c.getY() - mParent.getY()) + mParent.getX();
-			mVertsData[11] = sen * (c.getX() - mParent.getX()) + cos * (c.getY() - mParent.getY()) + mParent.getY();
+			mVertsData[10] = cos * (c.getX() - mParent.getRenderX()) - sen * (c.getY() - mParent.getRenderY()) + mParent.getRenderX();
+			mVertsData[11] = sen * (c.getX() - mParent.getRenderX()) + cos * (c.getY() - mParent.getRenderY()) + mParent.getRenderY();
 
-			mVertsData[15] = cos * (d.getX() - mParent.getX()) - sen * (d.getY() - mParent.getY()) + mParent.getX();
-			mVertsData[16] = sen * (d.getX() - mParent.getX()) + cos * (d.getY() - mParent.getY()) + mParent.getY();
+			mVertsData[15] = cos * (d.getX() - mParent.getRenderX()) - sen * (d.getY() - mParent.getRenderY()) + mParent.getRenderX();
+			mVertsData[16] = sen * (d.getX() - mParent.getRenderX()) + cos * (d.getY() - mParent.getRenderY()) + mParent.getRenderY();
 
-			mVertsData[20] = cos * (a.getX() - mParent.getX()) - sen * (a.getY() - mParent.getY()) + mParent.getX();
-			mVertsData[21] = sen * (a.getX() - mParent.getX()) + cos * (a.getY() - mParent.getY()) + mParent.getY();
+			mVertsData[20] = cos * (a.getX() - mParent.getRenderX()) - sen * (a.getY() - mParent.getRenderY()) + mParent.getRenderX();
+			mVertsData[21] = sen * (a.getX() - mParent.getRenderX()) + cos * (a.getY() - mParent.getRenderY()) + mParent.getRenderY();
 
-			mVertsData[25] = cos * (b.getX() - mParent.getX()) - sen * (c.getY() - mParent.getY()) + mParent.getX();
-			mVertsData[26] = sen * (b.getX() - mParent.getX()) + cos * (c.getY() - mParent.getY()) + mParent.getY();
+			mVertsData[25] = cos * (b.getX() - mParent.getRenderX()) - sen * (c.getY() - mParent.getRenderY()) + mParent.getRenderX();
+			mVertsData[26] = sen * (b.getX() - mParent.getRenderX()) + cos * (c.getY() - mParent.getRenderY()) + mParent.getRenderY();
 
 		}
 
-		mVertsArray = new VertexArray(mVertsData);
+		if(mVertsArray == null) mVertsArray = new VertexArray(mVertsData);
+		else mVertsArray.updateBuffer(mVertsData, 0, mVertsData.length);
 
 	}
 
@@ -191,7 +191,7 @@ public class SpriteComponent extends Component implements Renderable {
 
 		updateVertsData();
 		GameRenderer.textureProgram.useProgram();
-		GameRenderer.textureProgram.setUniforms(projectionMatrix, mTexture);
+		GameRenderer.textureProgram.setUniforms(projectionMatrix, GameRenderer.textures.get(mTexture));
 		bindData();
 		GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, 6);
 

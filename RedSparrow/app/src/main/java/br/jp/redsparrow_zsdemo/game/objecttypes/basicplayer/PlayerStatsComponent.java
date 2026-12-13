@@ -31,17 +31,12 @@ public class PlayerStatsComponent extends StatsComponent {
 	protected void die(final Game game) {
 		if (!isDying) {
 
-			game.getActivity().runOnUiThread(new Runnable() {
-				@Override
-				public void run() {
-					((ReSpInputHandler) game.getInputHandler()).getVibrator().vibrate(1000);
-				}
-			});
+			((ReSpInputHandler) game.getInputHandler()).vibrate(1000);
 
 			((SoundComponent) game.getWorld().getPlayer().getUpdatableComponent("Sound"))
 					.setSoundVolume(1, 0.5f, 0.5f);
 			((SoundComponent) game.getWorld().getPlayer().getUpdatableComponent("Sound"))
-					.startSound(1, false);
+					.startSound(1);
 
 			((AnimatedSpriteComponent) mParent.getRenderableComponent("AnimatedSprite")).setCurAnim(1);
 
@@ -62,6 +57,11 @@ public class PlayerStatsComponent extends StatsComponent {
 		else
 			game.getmCamera().setDistanceY(game.getmCamera().getDistanceY() + .09f);
 
+	}
+
+	public void takeDamage(Game game, int damage) {
+		takeDamage(damage);
+		((PlayActivity) game.getActivity()).setHealth(mCurHealth);
 	}
 
 	public void addKillPoints(Game game, int ammount) {

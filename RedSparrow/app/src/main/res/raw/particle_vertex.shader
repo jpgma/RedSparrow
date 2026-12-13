@@ -13,5 +13,7 @@ void main()
 	v_ElapsedTime = u_Time - a_ParticleStartTime;
 	vec3 currentPosition = a_Position + (a_DirectionVector * v_ElapsedTime);
 	gl_Position = u_Matrix * vec4(currentPosition, 1.0);
+	// Emitted by the newest step, which the display hasn't reached yet
+	if (v_ElapsedTime < 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 	gl_PointSize = 5.0;
 }

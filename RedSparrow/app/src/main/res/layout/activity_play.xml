@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <br.jp.redsparrow_zsdemo.engine.game.GameView
+        android:id="@+id/gameView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <br.jp.redsparrow_zsdemo.game.ui.ControlsView
+        android:id="@+id/controls"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <FrameLayout
+        android:id="@+id/hud"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <br.jp.redsparrow_zsdemo.game.ui.HealthBarView
+                android:id="@+id/healthBar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="12dp" />
+
+            <Button
+                android:id="@+id/upgradeButton"
+                style="@style/MenuButton"
+                android:layout_gravity="start"
+                android:minWidth="0dp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/pauseButton"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_gravity="top|end"
+            android:alpha="0.6"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/pause"
+            android:padding="12dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/pause_buton" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:layout_margin="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:importantForAccessibility="no"
+                android:src="@drawable/kill_points" />
+
+            <TextView
+                android:id="@+id/killPoints"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0"
+                android:textColor="@android:color/white"
+                android:textSize="28sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/pauseMenu"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/overlay"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            style="@style/GameOverText"
+            android:layout_marginBottom="24dp"
+            android:text="@string/paused"
+            android:textSize="56sp" />
+
+        <Button
+            android:id="@+id/resumeButton"
+            style="@style/MenuButton"
+            android:text="@string/resume" />
+
+        <Button
+            android:id="@+id/recalibrateButton"
+            style="@style/MenuButton"
+            android:text="@string/recalibrate" />
+
+        <Button
+            android:id="@+id/quitButton"
+            style="@style/MenuButton"
+            android:text="@string/quit" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/gameOverScreen"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/overlay"
+        android:clickable="true"
+        android:fillViewport="true"
+        android:visibility="gone">
+
+        <include layout="@layout/game_over_screen" />
+    </ScrollView>
+</FrameLayout>

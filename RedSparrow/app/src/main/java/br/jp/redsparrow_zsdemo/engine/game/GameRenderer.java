@@ -7,6 +7,7 @@ import android.opengl.GLES20;
 import android.opengl.GLSurfaceView.Renderer;
 import br.jp.redsparrow_zsdemo.engine.util.FPSCounter;
 import br.jp.redsparrow_zsdemo.engine.util.LogConfig;
+import br.jp.redsparrow_zsdemo.engine.util.TextureCache;
 import br.jp.redsparrow_zsdemo.engine.shaders.ColorShaderProg;
 import br.jp.redsparrow_zsdemo.engine.shaders.ParticleShaderProg;
 import br.jp.redsparrow_zsdemo.engine.shaders.TextureShaderProg;
@@ -23,6 +24,7 @@ public class GameRenderer extends GameSystem implements Renderer {
 	public final float[] viewProjectionMatrix = new float[16];
 	
 	public static TextureShaderProg textureProgram;
+	public static TextureCache textures;
 	public ParticleShaderProg particleProgram;
 	public ColorShaderProg colorShaderProg;
 
@@ -36,6 +38,8 @@ public class GameRenderer extends GameSystem implements Renderer {
 	public void onSurfaceCreated(GL10 glUnused, EGLConfig config) {
 
 		setRunning(true);
+		//O contexto GL e novo: tudo que estava na GPU se perdeu
+		textures = new TextureCache(game.getContext());
 		textureProgram = new TextureShaderProg(game.getContext());
 		particleProgram = new ParticleShaderProg(game.getContext());
 		colorShaderProg = new ColorShaderProg(game.getContext());

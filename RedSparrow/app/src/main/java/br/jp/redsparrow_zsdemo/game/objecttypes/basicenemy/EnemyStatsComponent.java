@@ -42,7 +42,7 @@ public class EnemyStatsComponent extends StatsComponent {
 			((SoundComponent) mParent.getUpdatableComponent("Sound"))
 					.setSoundVolume(0, 0.1f, 0.1f);
 			((SoundComponent) mParent.getUpdatableComponent("Sound"))
-					.startSound(0, false);
+					.startSound(0);
 
 			mParent.removeUpdatableComponent("AnimatedSprite");
 			isDying = true;

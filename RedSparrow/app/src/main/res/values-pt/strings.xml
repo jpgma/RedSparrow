@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">Red Sparrow: Zamooni Slayer Demo</string>
+    <string name="action_settings">Configurações</string>
+    <string name="title_activity_menu">Red Sparrow</string>
+
+    <string name="play">Jogar</string>
+    <string name="controls_tilt">Controles: inclinação</string>
+    <string name="controls_sticks">Controles: polegares</string>
+    <string name="controls_tilt_hint">Incline para voar. Toque onde quiser atirar.</string>
+    <string name="controls_sticks_hint">O polegar esquerdo voa, o direito atira.</string>
+
+    <string name="pause">Pausar</string>
+    <string name="paused">Pausado</string>
+    <string name="resume">Continuar</string>
+    <string name="recalibrate">Recalibrar inclinação</string>
+    <string name="recalibrated">Esta agora é a posição neutra.</string>
+    <string name="quit">Sair</string>
+    <string name="upgrade">MELHORIA %1$d</string>
+    <string name="health">Vida: %1$d de %2$d</string>
+    <string name="points">Pontos: %1$d</string>
+
+    <string name="gameOver0">- Sim, acabou -</string>
+    <string name="gameOver1">- A Terra está perdida -</string>
+    <string name="gameOver2">Trombetas e tambores\nressoam em um monolítico réquiem\nao grande herói chamado</string>
+    <string name="nomeEditText">nome aqui</string>
+    <string name="gameOver3">Que triunfou epicamente sobre</string>
+    <string name="gameOver4">batedor(es) Zamooni</string>
+    <string name="save_score">Salvar</string>
+    <string name="score_saved">Salvo</string>
+    <string name="play_again">Jogar de novo</string>
+    <string name="back_to_menu">Menu</string>
+    <string name="anonymous">Anônimo</string>
+
+    <string name="title_activity_high_scores">Recordes</string>
+    <string name="high_scores_label">Melhores perdedores:</string>
+
+</resources>

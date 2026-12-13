@@ -13,6 +13,7 @@ import android.opengl.GLSurfaceView;
 import android.opengl.Matrix;
 
 import br.jp.redsparrow_zsdemo.engine.Vector3f;
+import br.jp.redsparrow_zsdemo.engine.game.FixedTimestep;
 import br.jp.redsparrow_zsdemo.engine.particles.ParticleEmitter;
 import br.jp.redsparrow_zsdemo.engine.particles.ParticleSystem;
 import br.jp.redsparrow_zsdemo.engine.shaders.ParticleShaderProg;
@@ -28,6 +29,7 @@ public class ReSpMenuRenderer implements GLSurfaceView.Renderer {
 	private ParticleShaderProg mPartShader;
 	private ParticleSystem mParticleSystem;
 	private ParticleEmitter mEmitterWhite;
+	private final FixedTimestep mTimestep = new FixedTimestep();
 
 //	private int times = 0;
 
@@ -42,12 +44,10 @@ public class ReSpMenuRenderer implements GLSurfaceView.Renderer {
 
 		GLES20.glClearColor(0, 0, 0, 1);
 
-		GLES20.glHint(GL10.GL_PERSPECTIVE_CORRECTION_HINT, GL10.GL_NICEST);
-
 		GLES20.glEnable(GLES20.GL_BLEND);
 		GLES20.glBlendFunc( GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA );
 
-		mParticleSystem = new ParticleSystem(100000, mContext);
+		mParticleSystem = new ParticleSystem(5000, mContext);
 		mEmitterWhite = new ParticleEmitter(new Vector3f(0,0,0), new Vector3f(0,0,5f), Color.WHITE, 360, 5);
 
 	}
@@ -71,11 +71,14 @@ public class ReSpMenuRenderer implements GLSurfaceView.Renderer {
 
 		GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
 
-		mEmitterWhite.addParticles(mParticleSystem, mParticleSystem.getCurTime(), 3);
-
-		mParticleSystem.render(mPartShader,viewProjectionMatrix);
+		for(int i = mTimestep.advance(System.nanoTime()); i > 0; i--) {
+			mParticleSystem.advance(FixedTimestep.STEP_SECONDS);
+			mEmitterWhite.addParticles(mParticleSystem, mParticleSystem.getCurTime(), 3);
+		}
 
 		Matrix.multiplyMM(viewProjectionMatrix, 0, projectionMatrix, 0, viewMatrix, 0);
+		mParticleSystem.render(mPartShader, viewProjectionMatrix, mTimestep.getAlpha());
+
 	}
 
 }

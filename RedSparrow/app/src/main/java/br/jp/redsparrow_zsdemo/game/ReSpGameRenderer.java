@@ -1,26 +1,34 @@
 package br.jp.redsparrow_zsdemo.game;
 
-import static android.opengl.GLES20.glViewport;
-
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
 
-import android.content.Context;
+import android.opengl.GLES20;
 import android.opengl.Matrix;
+import br.jp.redsparrow_zsdemo.engine.game.FixedTimestep;
 import br.jp.redsparrow_zsdemo.engine.game.Game;
 import br.jp.redsparrow_zsdemo.engine.game.GameRenderer;
 
 public class ReSpGameRenderer extends GameRenderer {
-	
-	public ReSpGameRenderer(Context context, Game game) {
+
+	private final FixedTimestep mTimestep = new FixedTimestep();
+
+	public ReSpGameRenderer(Game game) {
 		super(game);
-		// TODO Auto-generated constructor stub
 	}
 
 	@Override
 	public void onSurfaceCreated(GL10 glUnused, EGLConfig config) {
 		super.onSurfaceCreated(glUnused, config);
-		game.create();
+
+		GLES20.glClearColor(0, 0, 0, 1);
+		GLES20.glDisable(GLES20.GL_DEPTH_TEST);
+		GLES20.glEnable(GLES20.GL_BLEND);
+		GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA);
+
+		//The surface is also recreated when the app comes back, and the game must survive that
+		if (game.getWorld() == null) game.create();
+		mTimestep.reset();
 	}
 
 	@Override
@@ -28,24 +36,20 @@ public class ReSpGameRenderer extends GameRenderer {
 		mScreenWidth = width;
 		mScreenHeight = height;
 
-		glViewport(0, 0, width, height);
+		GLES20.glViewport(0, 0, width, height);
 
 		//criando e ajustando matriz de projecao em perspectiva
-		Matrix.perspectiveM(projectionMatrix, 0, 90, (float) width
-				/ (float) height, 1, 100);
-		Matrix.setLookAtM(viewMatrix, 0,
-				0f, 0f, 10f,
-				0f, 0f, 0f,
-				0f, 0f, 1f);	
-		}
+		Matrix.perspectiveM(projectionMatrix, 0, 90, (float) width / (float) height, 1, 100);
+	}
 
 	@Override
 	public void onDrawFrame(GL10 gl) {
 		super.onDrawFrame(gl);
-		
-		//Renderizando 
-		game.loop(viewMatrix, projectionMatrix, viewProjectionMatrix);
-		
+
+		int steps = mTimestep.advance(System.nanoTime());
+		for (int i = 0; i < steps; i++) game.step();
+
+		game.render(mTimestep.getAlpha());
 	}
 
 }
