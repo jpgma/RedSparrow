@@ -28,8 +28,6 @@ To sign release builds, create `RedSparrow/keystore.properties` with `storeFile`
 `%LOCALAPPDATA%\jpgma\redsparrow-release.keystore`, with its password in `redsparrow-release.pass`.
 Keep a backup of both: updates signed with another key don't install over the published game.
 
-Release builds are silent: `app/src/release/res/raw` replaces every sound (see Credits).
-
 ## Where things are
 
 | Folder | Contents |
@@ -47,5 +45,5 @@ The `Recomeco` branch holds a separate, unfinished rewrite of the engine.
 
 - Font: [VT323](https://github.com/google/fonts/tree/main/ofl/vt323) by Peter Hull, under the SIL
   Open Font License (`app/src/main/assets/licenses`).
-- The origin and licence of the music and sound effects in `res/raw` are not recorded. So the
-  public build leaves them out; delete `app/src/release/res/raw` once they are cleared or replaced.
+- The origin and licence of the music and sound effects in `res/raw` are not recorded. The
+  public build includes them, for sharing among friends. Check them before any wider release.

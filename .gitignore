@@ -235,6 +235,3 @@ captures/
 keystore.properties
 *.jks
 *.keystore
-
-# Source set, not build output
-!/RedSparrow/app/src/release/
