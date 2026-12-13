@@ -24,7 +24,11 @@ in the `RedSparrow` folder.
    `./gradlew testDebugUnitTest` runs the tests
 
 To sign release builds, create `RedSparrow/keystore.properties` with `storeFile`, `storePassword`,
-`keyAlias` and `keyPassword`. Git ignores both files.
+`keyAlias` and `keyPassword`. Git ignores both files. The key of the public build is
+`%LOCALAPPDATA%\jpgma\redsparrow-release.keystore`, with its password in `redsparrow-release.pass`.
+Keep a backup of both: updates signed with another key don't install over the published game.
+
+Release builds are silent: `app/src/release/res/raw` replaces every sound (see Credits).
 
 ## Where things are
 
@@ -33,6 +37,7 @@ To sign release builds, create `RedSparrow/keystore.properties` with `storeFile`
 | `RedSparrow/app/src/main/java/.../engine` | Engine: world, components, particles, audio, scores |
 | `RedSparrow/app/src/main/java/.../game` | This game: ships, weapons, controls, screens |
 | `Concepts` | Concept art, logos and the story draft |
+| `site` | Landing page and its deploy, live at https://redsparrow.jpgmaraujo.com.br |
 
 The game runs in fixed steps of 1/60 s, so every "per step" value means the same at any screen
 refresh rate. The mission, tilemap and messaging code is unfinished and not used yet.
@@ -42,5 +47,5 @@ The `Recomeco` branch holds a separate, unfinished rewrite of the engine.
 
 - Font: [VT323](https://github.com/google/fonts/tree/main/ofl/vt323) by Peter Hull, under the SIL
   Open Font License (`app/src/main/assets/licenses`).
-- The origin and licence of the music and sound effects in `res/raw` are not recorded. Check them
-  before publishing the game, on Google Play for example.
+- The origin and licence of the music and sound effects in `res/raw` are not recorded. So the
+  public build leaves them out; delete `app/src/release/res/raw` once they are cleared or replaced.

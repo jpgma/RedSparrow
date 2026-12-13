@@ -22,3 +22,5 @@
 *.RTF	 diff=astextplain
 
 /RedSparrow/gradlew text eol=lf
+/site/deploy/* text eol=lf
+/site/run.bat text eol=crlf
